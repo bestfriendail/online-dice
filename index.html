@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ONLINE DICE</title>
+<style>
+*{box-sizing:border-box}:root{--blue:#168be8;--deep:#0874ce;--line:#fff;--yellow:#ffe000}
+body{margin:0;background:#eaf5ff;color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;min-height:100vh}
+button,select{font:inherit}
+.page{min-height:100vh;display:flex;flex-direction:column;align-items:center;background:linear-gradient(135deg,#1488e8,#4db5ff 55%,#0876d2);position:relative;overflow:hidden}
+.page:before{content:"";position:absolute;inset:0;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Crect x='12' y='15' width='27' height='27' rx='5' transform='rotate(18 25 28)'/%3E%3Ccircle cx='25' cy='28' r='3' fill='%23fff'/%3E%3Cpath d='M77 12l16 9v18l-16 9-16-9V21z'/%3E%3Ccircle cx='77' cy='30' r='3' fill='%23fff'/%3E%3Cpath d='M18 83h25m-12-12v25M80 77l18 18m0-18L80 95'/%3E%3C/g%3E%3C/svg%3E");background-size:120px}
+.top{position:relative;z-index:1;width:min(100%,560px);padding:12px 14px 8px;text-align:center}
+.logo{font-weight:1000;font-size:clamp(28px,8vw,42px);letter-spacing:2px;color:#ffe45b;text-shadow:2px 3px 0 #a95d15,4px 5px 0 #0756a2,-1px -1px 0 #fff;margin:4px 0 8px}
+.subtitle{font-size:11px;font-weight:800;letter-spacing:2px;color:#e9f7ff}
+main{position:relative;z-index:1;width:min(100%,560px);padding:8px 14px 18px;display:flex;flex:1;flex-direction:column}
+.toolbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 22px}
+select,.toolbtn{min-width:0;border:2px solid #fff;border-radius:5px;background:#f4fbff;color:#0780dc;font-weight:900;font-size:13px;padding:9px 7px;text-align:center;box-shadow:0 3px 0 #0870c7}
+.board{flex:1;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.dice{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.die{aspect-ratio:1;border:5px solid #fff;border-radius:11px;background:#1688ff;box-shadow:0 5px 0 #075da9,0 8px 12px #004d8c55;display:grid;place-items:center;transition:transform .15s}
+.dot{width:19%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003}
+.id{font-size:12px;font-weight:800;color:#dff4ff;text-shadow:0 1px 3px #00599c;letter-spacing:1px}
+.history{width:100%;border:0;border-radius:7px;background:#fff;color:#006fc6;padding:12px;font-weight:900;text-decoration:underline;box-shadow:0 3px 0 #b5dffb}
+.bottom{margin-top:22px}
+.roll{width:100%;border:2px solid #fff;border-radius:5px;padding:12px;background:linear-gradient(#fff34e,#ffcb00);color:#fff;font-size:19px;font-weight:1000;letter-spacing:1px;text-shadow:1px 2px 0 #a86a00;box-shadow:0 4px 0 #b87900;cursor:pointer}
+.scorebar{margin-top:9px;background:#087bd4;border:1px solid #8fd1ff;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center;padding:7px 4px}
+.score{font-size:22px;font-weight:1000}.score-controls{display:flex;justify-content:space-around;gap:4px}.score-controls button{background:transparent;border:0;color:#eaf8ff;font-size:12px;font-weight:900;padding:2px 4px;cursor:pointer}
+.settings{margin:18px 0 0;padding:14px;background:#f5fbff;color:#15527e;border-radius:8px;box-shadow:0 3px 12px #00589a33}
+.settings summary{font-weight:900;color:#0879ce;cursor:pointer}
+.color-row{display:grid;grid-template-columns:65px 1fr 60px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #d5eafa;font-size:13px}
+.color-row input[type=range]{width:100%;accent-color:#168be8}.color-row input[type=number]{width:60px;padding:5px;border:1px solid #b7d9f0;border-radius:5px;color:#14527c}
+.pct{font-size:11px;color:#5883a2;text-align:right}.reset{margin-top:10px;border:0;border-radius:5px;background:#168be8;color:white;font-weight:800;padding:8px 12px}
+#reveal{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;justify-content:center;align-items:center;gap:28px;text-align:center;background:linear-gradient(145deg,#1488e8,#4db5ff 55%,#0876d2)}
+#reveal.show{display:flex;animation:fade .2s}@keyframes fade{from{opacity:0}to{opacity:1}}
+.lucky{font-size:clamp(27px,8vw,40px);font-weight:1000;text-shadow:2px 3px 0 #0564b0}
+.preview{display:grid;grid-template-columns:repeat(4,58px);gap:8px}.preview i{height:58px;border:4px solid white;background:#ffffff35;border-radius:9px;animation:bob .45s infinite alternate}.preview i:nth-child(2){animation-delay:.1s}.preview i:nth-child(3){animation-delay:.2s}.preview i:nth-child(4){animation-delay:.3s}@keyframes bob{to{transform:translateY(-8px) rotate(5deg)}}
+#historyModal{display:none;position:fixed;inset:0;z-index:8;background:#001c38aa;align-items:center;justify-content:center;padding:20px}#historyModal.show{display:flex}.modal{background:white;color:#14527c;border-radius:12px;padding:20px;width:min(100%,360px);max-height:70vh;overflow:auto}.modal h3{margin:0 0 12px}.close{float:right;border:0;background:#168be8;color:white;border-radius:5px;padding:6px 10px}
+@media(min-width:700px){main{min-height:calc(100vh - 90px)}.board{min-height:360px}}
+</style></head>
+<body>
+<div class="page">
+<header class="top"><div class="logo">ONLINE DICE</div><div class="subtitle">ROLL YOUR LUCK · COLOR DICE</div></header>
+<main>
+<div class="toolbar">
+<select id="diceCount" aria-label="주사위 개수"><option value="4" selected>4 DICE</option><option value="1">1 DICE</option><option value="2">2 DICE</option><option value="3">3 DICE</option><option value="5">5 DICE</option><option value="6">6 DICE</option></select>
+<select id="colorMode" aria-label="색상 모드"><option value="all">COLOR</option><option value="warm">WARM</option><option value="cool">COOL</option></select>
+<select id="selectMode" aria-label="굴리기 방식"><option value="random">SELECT</option><option value="same">SAME COLOR</option><option value="different">NO REPEAT</option></select>
+</div>
+<section class="board">
+<div class="dice" id="dice"></div>
+<div class="id">ID: <span id="roomId">V8JNRNG21F</span></div>
+<button class="history" id="historyBtn">◴ Verify History</button>
+</section>
+<section class="bottom">
+<button class="roll" id="roll">GO AGAIN !</button>
+<div class="scorebar">
+<div class="score-controls"><button data-add="-10">-10</button><button data-add="-1">-1</button></div>
+<div class="score" id="score">0</div>
+<div class="score-controls"><button data-add="1">+1</button><button data-add="10">+10</button></div>
+</div>
+</section>
+<details class="settings" open>
+<summary>확률 설정 · Probability Settings</summary>
+<div id="weights"></div>
+<button class="reset" id="reset">RESET PROBABILITY</button>
+</details>
+</main></div>
+<div id="reveal"><div class="lucky">FEELING LUCKY?</div><div class="preview"><i></i><i></i><i></i><i></i></div><div style="font-weight:900;letter-spacing:2px;font-size:12px">ROLLING YOUR COLORS...</div></div>
+<div id="historyModal"><div class="modal"><button class="close" id="closeHistory">닫기</button><h3>Roll History</h3><div id="historyList">아직 기록이 없습니다.</div></div></div>
+<script>
+const colors=[['빨강','#e53935',1],['주황','#fb8c00',1],['노랑','#fdd835',1],['파랑','#1e88e5',1],['초록','#43a047',1],['보라','#8e44ad',1]].map(([name,hex,w])=>({name,hex,w}));
+let score=0,history=[];
+const $=id=>document.getElementById(id);
+function allowed(){const m=$('colorMode').value;return colors.filter((c,i)=>m==='warm'?[0,1,2].includes(i):m==='cool'?[3,4,5].includes(i):true)}
+function pick(pool){let sum=pool.reduce((a,c)=>a+c.w,0);let n=Math.random()*sum;for(const c of pool){n-=c.w;if(n<0)return c}return pool[pool.length-1]}
+function renderDice(result){const n=+$('diceCount').value;$('dice').innerHTML='';for(let i=0;i<n;i++){let c=result?.[i]||{hex:'#1688ff'};let d=document.createElement('div');d.className='die';d.style.background=c.hex;d.innerHTML='<span class="dot"></span>';$('dice').append(d)}}
+function renderWeights(){ $('weights').innerHTML='';colors.forEach((c,i)=>{let row=document.createElement('div');row.className='color-row';row.innerHTML=`<strong><span style="color:${c.hex}">●</span> ${c.name}</strong><input type="range" min="0" max="100" value="${c.w}" data-i="${i}"><input type="number" min="0" max="100" value="${c.w}" data-i="${i}"><span class="pct" id="p${i}"></span>`;$('weights').append(row)});$('weights').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{let i=+el.dataset.i,v=Math.max(0,Math.min(100,+el.value||0));colors[i].w=v;$('weights').querySelectorAll(`[data-i="${i}"]`).forEach(x=>x.value=v);updatePct()}));updatePct()}
+function updatePct(){let total=colors.reduce((s,c)=>s+c.w,0);colors.forEach((c,i)=>{let el=$('p'+i);if(el)el.textContent=(total?c.w/total*100:0).toFixed(1)+'%'})}
+async function roll(){let pool=allowed();if(!pool.some(c=>c.w>0)){alert('확률 설정에서 0보다 큰 값을 입력하세요.');return}
+$('roll').disabled=true;$('reveal').classList.add('show');await new Promise(r=>setTimeout(r,1450));
+let n=+$('diceCount').value,mode=$('selectMode').value,out=[];
+if(mode==='same'){let c=pick(pool);out=Array(n).fill(c)}else{let available=pool.filter(c=>c.w>0);for(let i=0;i<n;i++){let p=mode==='different'&&available.length?available:pool;let c=pick(p);out.push(c);if(mode==='different')available=available.filter(x=>x!==c);if(!available.length&&mode==='different')available=pool.filter(x=>x.w>0)}}
+$('reveal').classList.remove('show');renderDice(out);history.unshift(out.map(c=>c.name).join(' · '));if(history.length>20)history.pop();$('roll').disabled=false}
+$('roll').addEventListener('click',roll);$('diceCount').addEventListener('change',()=>renderDice());$('colorMode').addEventListener('change',()=>renderDice());$('reset').addEventListener('click',()=>{colors.forEach(c=>c.w=1);renderWeights()});
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{score+=+b.dataset.add;$('score').textContent=score}));
+$('historyBtn').addEventListener('click',()=>{$('historyList').innerHTML=history.length?history.map((x,i)=>`<p>${history.length-i}. ${x}</p>`).join(''):'아직 기록이 없습니다.';$('historyModal').classList.add('show')});
+$('closeHistory').addEventListener('click',()=>$('historyModal').classList.remove('show'));
+renderWeights();renderDice();
+</script></body></html>
